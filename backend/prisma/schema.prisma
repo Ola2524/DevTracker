@@ -1,0 +1,181 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ── Enums ──────────────────────────────────────────
+
+enum DeveloperLevel {
+  JUNIOR
+  MID
+  SENIOR
+  LEAD
+  UNSPECIFIED
+}
+
+enum Track {
+  FRONTEND
+  BACKEND
+  FULLSTACK
+  MOBILE
+  DEVOPS
+}
+
+enum NodeStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  COMPLETE
+}
+
+enum ContentType {
+  ARTICLE
+  VIDEO
+  QUIZ
+  EXERCISE
+}
+
+enum AchievementType {
+  SEVEN_DAY_STREAK
+  THIRTY_DAY_STREAK
+  ROADMAP_50_PERCENT
+  ROADMAP_100_PERCENT
+  FIRST_ASSESSMENT
+  FIRST_CONTENT
+  LEVEL_UP
+}
+
+// ── Models ─────────────────────────────────────────
+
+model User {
+  id            String   @id @default(uuid())
+  email         String   @unique
+  passwordHash  String
+  name          String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  profile             DeveloperProfile?
+  roadmaps            Roadmap[]
+  assessmentResults   AssessmentResult[]
+  contentCompletions  ContentCompletion[]
+  achievements        Achievement[]
+  refreshTokens       RefreshToken[]
+}
+
+model DeveloperProfile {
+  id              String         @id @default(uuid())
+  userId          String         @unique
+  user            User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  assessedLevel   DeveloperLevel @default(UNSPECIFIED)
+  track           Track?
+  xp              Int            @default(0)
+  gamifiedLevel   Int            @default(1)
+  streakCount     Int            @default(0)
+  lastActiveDate  DateTime?
+  isProfilePublic Boolean        @default(false)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  @@index([userId])
+}
+
+model Roadmap {
+  id         String        @id @default(uuid())
+  userId     String
+  user       User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  track      Track
+  targetRole String
+  nodes      RoadmapNode[]
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  @@index([userId])
+}
+
+model RoadmapNode {
+  id          String     @id @default(uuid())
+  roadmapId   String
+  roadmap     Roadmap    @relation(fields: [roadmapId], references: [id], onDelete: Cascade)
+  skillName   String
+  order       Int
+  status      NodeStatus @default(NOT_STARTED)
+  completedAt DateTime?
+
+  @@index([roadmapId])
+}
+
+model AssessmentResult {
+  id             String         @id @default(uuid())
+  userId         String
+  user           User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  track          Track
+  score          Int
+  levelAssigned  DeveloperLevel
+  takenAt        DateTime       @default(now())
+
+  @@index([userId])
+}
+
+model MarketSkillData {
+  id          String   @id @default(uuid())
+  track       Track
+  skillName   String
+  demandRank  Int
+  source      String
+  updatedAt   DateTime @updatedAt
+
+  @@index([track])
+  @@unique([track, skillName, source])
+}
+
+model DailyContent {
+  id            String           @id @default(uuid())
+  track         Track
+  title         String
+  bodyRef       String
+  type          ContentType
+  publishedDate DateTime
+  completions   ContentCompletion[]
+
+  @@index([track, publishedDate])
+}
+
+model ContentCompletion {
+  id          String      @id @default(uuid())
+  userId      String
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  contentId   String
+  content     DailyContent @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  completedAt DateTime    @default(now())
+  xpAwarded   Int
+
+  @@unique([userId, contentId])
+  @@index([userId])
+}
+
+model Achievement {
+  id         String          @id @default(uuid())
+  userId     String
+  user       User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type       AchievementType
+  unlockedAt DateTime        @default(now())
+
+  @@unique([userId, type])
+  @@index([userId])
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  revokedAt DateTime?
+
+  @@index([userId])
+}

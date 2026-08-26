@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Log in to DevTrack and continue your learning journey.">
+  <title>Welcome back — DevTrack</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .split-form-side { position: relative; }
+
+    .auth-form-heading { font-size: 1.75rem; font-weight: 800; margin-bottom: 8px; }
+    .auth-form-subtitle { color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 28px; }
+    .auth-form .btn { margin-top: 4px; }
+    .auth-footnote { text-align: center; margin-top: 24px; font-size: 0.9rem; color: var(--text-secondary); }
+    .remember-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+    .remember-row .form-checkbox-group { font-size: 0.9rem; color: var(--text-secondary); }
+    .remember-row a { font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <div class="split-layout">
+    <!-- ===== Form side ===== -->
+    <div class="split-form-side">
+
+      <div class="split-form-inner">
+        <a href="index.html" class="navbar-brand mb-8">
+          <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">n            <defs>n              <linearGradient id="logo-grad" x1="0" y1="0" x2="32" y2="32">n                <stop stop-color="#4c8dff"/>n                <stop offset="1" stop-color="#2dd4bf"/>n              </linearGradient>n            </defs>n            <rect width="32" height="32" rx="8" fill="url(#logo-grad)"/>n            <path d="M8 23L14 17L18 21L24 9" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>n            <circle cx="8" cy="23" r="2.5" fill="#fff"/>n            <circle cx="24" cy="9" r="2.5" fill="#fff"/>n          </svg>
+          DevTrack
+        </a>
+
+        <h1 class="auth-form-heading">Welcome back</h1>
+        <p class="auth-form-subtitle">Log in to continue your learning journey.</p>
+
+        <form class="auth-form" onsubmit="return false;">
+          <div class="form-group">
+            <label class="form-label" for="email">Email</label>
+            <input class="form-input" type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="password">Password</label>
+            <input class="form-input" type="password" id="password" name="password" placeholder="Enter your password" autocomplete="current-password">
+          </div>
+          <div class="remember-row">
+            <label class="form-checkbox-group">
+              <input type="checkbox" class="form-checkbox" id="remember" name="remember">
+              <span>Remember me</span>
+            </label>
+            <a href="#">Forgot password?</a>
+          </div>
+          <button type="submit" class="btn btn-gradient btn-block btn-lg">Log In</button>
+        </form>
+
+        <p class="auth-footnote">Don't have an account? <a href="register.html">Sign up</a></p>
+      </div>
+    </div>
+
+    <!-- ===== Visual side ===== -->
+    <div class="split-visual-side">
+      <div class="split-visual-content">
+        <h2>Welcome back, developer</h2>
+        <p>Your roadmap, streak, and fresh market insights are right where you left them.</p>
+        <ul class="split-visual-features">
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            Pick up your roadmap exactly where you left off
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            Keep your streak alive with today's tasks
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            Fresh market insights updated daily
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  </body>
+</html>

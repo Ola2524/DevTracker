@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Your DevTrack dashboard: track XP, streaks, roadmap progress, achievements, and market insights at a glance.">
+  <title>Dashboard — DevTrack</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    /* Gamification hero — gradient accent card */
+    .gami-hero {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 32px;
+      background: var(--bg-secondary);
+      background-image: linear-gradient(135deg, var(--primary-light), transparent 60%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px 32px;
+      margin-bottom: 24px;
+      overflow: hidden;
+    }
+    .gami-hero::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--gradient-primary);
+    }
+    .gami-hero-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 18px; }
+    .gami-greeting { font-size: 1.5rem; font-weight: 800; line-height: 1.2; letter-spacing: -0.03em; }
+    .gami-hero-identity { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .gami-streak-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 12px 4px 8px;
+      border-radius: var(--radius-full);
+      background: var(--warning-light); color: var(--warning);
+      font-size: 0.85rem; font-weight: 600;
+      border: 1px solid var(--warning);
+    }
+    .gami-streak-chip svg { width: 16px; height: 16px; }
+    .gami-xp { max-width: 460px; }
+    .gami-xp-hint { font-size: 0.8rem; color: var(--text-tertiary); margin-top: 8px; }
+    .gami-hero-side {
+      display: flex; flex-direction: column; gap: 18px; align-items: flex-end;
+      border-left: 1px solid var(--border); padding-left: 32px;
+    }
+    .gami-side-item { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
+    .gami-side-label {
+      font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--text-tertiary); font-weight: 700;
+    }
+
+    /* Bento dashboard grid */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-auto-rows: auto;
+      gap: 20px;
+    }
+    .bento-col-2 { grid-column: span 2; }
+    .bento-col-3 { grid-column: span 3; }
+    .bento-col-4 { grid-column: span 4; }
+    .bento-row-2 { grid-row: span 2; }
+
+    /* Stat cards */
+    .stat-card { display: flex; align-items: center; gap: 16px; }
+    .stat-card .stat-value { font-size: 1.75rem; }
+
+    /* Feed stack */
+    .feed-stack { display: flex; flex-direction: column; gap: 14px; }
+
+    /* Content card title link */
+    a.content-card-title { color: var(--text-primary); }
+    a.content-card-title:hover { color: var(--primary); }
+
+    /* Mini node list */
+    .mini-node { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .mini-node:last-child { border-bottom: none; padding-bottom: 0; }
+    .mini-node:first-child { padding-top: 0; }
+    .mini-node-dot { width: 10px; height: 10px; border-radius: var(--radius-full); flex-shrink: 0; }
+    .mini-node-dot.complete { background: var(--success); box-shadow: 0 0 8px rgba(52, 211, 153, 0.4); }
+    .mini-node-dot.in-progress { background: var(--warning); box-shadow: 0 0 8px rgba(251, 191, 36, 0.4); }
+    .mini-node-dot.not-started { background: var(--bg-tertiary); border: 1px solid var(--border-light); }
+    .mini-node-name { flex: 1; font-size: 0.9rem; }
+
+    /* Insight + achievement lists */
+    .insight-list li,
+    .achievement-list li { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+    .insight-list li:last-child,
+    .achievement-list li:last-child { border-bottom: none; padding-bottom: 0; }
+    .insight-list li:first-child,
+    .achievement-list li:first-child { padding-top: 0; }
+    .insight-rank {
+      width: 28px; height: 28px; border-radius: var(--radius-full);
+      background: var(--bg-tertiary); color: var(--text-secondary);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.8rem; font-weight: 700; flex-shrink: 0;
+    }
+    .insight-name { flex: 1; font-weight: 600; font-size: 0.9rem; }
+    .achievement-list-icon {
+      width: 40px; height: 40px; border-radius: var(--radius-full);
+      background: var(--warning-light); color: var(--warning);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.2);
+    }
+    .achievement-list-icon svg { width: 20px; height: 20px; }
+    .achievement-list-body { flex: 1; min-width: 0; }
+    .achievement-list-name { font-weight: 600; font-size: 0.9rem; }
+    .achievement-list-desc { font-size: 0.78rem; color: var(--text-tertiary); }
+
+    @media (max-width: 1024px) {
+      .bento-grid { grid-template-columns: repeat(2, 1fr); }
+      .bento-col-3 { grid-column: span 2; }
+      .bento-col-4 { grid-column: span 2; }
+    }
+    @media (max-width: 768px) {
+      .gami-hero { flex-direction: column; align-items: stretch; }
+      .gami-hero-side {
+        border-left: none; border-top: 1px solid var(--border);
+        padding-left: 0; padding-top: 20px; align-items: flex-start;
+      }
+      .gami-side-item { align-items: flex-start; }
+      .bento-grid { grid-template-columns: 1fr; }
+      .bento-col-2, .bento-col-3, .bento-col-4 { grid-column: span 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrapper">
+    <!-- ===== Navbar ===== -->
+    <nav class="navbar">
+      <div class="navbar-inner">
+        <a href="dashboard.html" class="navbar-brand">
+          <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="logo-grad" x1="0" y1="0" x2="32" y2="32">
+                <stop stop-color="#4c8dff"/>
+                <stop offset="1" stop-color="#2dd4bf"/>
+              </linearGradient>
+            </defs>
+            <rect width="32" height="32" rx="8" fill="url(#logo-grad)"/>
+            <path d="M8 23L14 17L18 21L24 9" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="8" cy="23" r="2.5" fill="#fff"/>
+            <circle cx="24" cy="9" r="2.5" fill="#fff"/>
+          </svg>
+          DevTrack
+        </a>
+        <div class="navbar-links">
+          <a href="dashboard.html" class="navbar-link active">Dashboard</a>
+          <a href="roadmaps.html" class="navbar-link">Roadmaps</a>
+          <a href="market-insights.html" class="navbar-link">Market</a>
+          <a href="daily-feed.html" class="navbar-link">Feed</a>
+          <a href="profile.html" class="navbar-link">Profile</a>
+        </div>
+        <div class="navbar-actions">
+          <a href="profile.html" class="user-avatar">JD</a>
+        </div>
+      </div>
+    </nav>
+
+    <main class="page-content">
+      <div class="container">
+        <!-- ===== Breadcrumb ===== -->
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <span class="breadcrumb-current" aria-current="page">Dashboard</span>
+        </nav>
+
+        <!-- ===== Gamification hero ===== -->
+        <section class="gami-hero">
+          <div class="gami-hero-main">
+            <h1 class="gami-greeting">Welcome back, Jordan</h1>
+            <div class="gami-hero-identity">
+              <span class="level-badge level-badge-gamified">Level 3 · Practitioner</span>
+              <span class="gami-streak-chip">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+                6 day streak
+              </span>
+            </div>
+            <div class="gami-xp">
+              <div class="xp-bar">
+                <div class="xp-bar-track">
+                  <div class="xp-bar-fill" style="width: 71.67%;"></div>
+                </div>
+                <span class="xp-bar-label">215 / 300 XP</span>
+              </div>
+              <p class="gami-xp-hint">85 XP until <strong>Level 4 · Specialist</strong></p>
+            </div>
+          </div>
+          <div class="gami-hero-side">
+            <div class="gami-side-item">
+              <span class="gami-side-label">Assessed Level</span>
+              <span class="level-badge level-badge-assessed">Assessed: Senior</span>
+            </div>
+            <div class="gami-side-item">
+              <span class="gami-side-label">Active Track</span>
+              <span class="badge badge-primary">Backend</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== Bento grid: stats ===== -->
+        <div class="bento-grid mb-6">
+          <div class="card stat-card card-accent-primary">
+            <div class="stat-icon card-icon-primary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            </div>
+            <div class="stat">
+              <div class="stat-value">215</div>
+              <div class="stat-label">XP Total</div>
+            </div>
+          </div>
+          <div class="card stat-card card-accent-warning">
+            <div class="stat-icon card-icon-warning">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+            </div>
+            <div class="stat">
+              <div class="stat-value">6 days</div>
+              <div class="stat-label">Streak</div>
+            </div>
+          </div>
+          <div class="card stat-card card-accent-accent">
+            <div class="stat-icon card-icon-accent">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+            </div>
+            <div class="stat">
+              <div class="stat-value">35%</div>
+              <div class="stat-label">Roadmap Progress</div>
+            </div>
+          </div>
+          <div class="card stat-card card-accent-success">
+            <div class="stat-icon card-icon-success">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+            </div>
+            <div class="stat">
+              <div class="stat-value">5/7</div>
+              <div class="stat-label">Achievements</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== Bento grid: main content ===== -->
+        <div class="bento-grid">
+          <!-- Today's Feed (wide) -->
+          <div class="bento-col-2">
+            <section>
+              <div class="section-title">
+                <h2>Today's Feed</h2>
+                <a href="daily-feed.html" class="text-sm">View all →</a>
+              </div>
+              <div class="feed-stack">
+                <div class="content-card completed">
+                  <div class="content-card-icon card-icon-success">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                  </div>
+                  <div class="content-card-body">
+                    <a href="daily-feed.html" class="content-card-title">Understanding the Event Loop in Node.js</a>
+                    <div class="content-card-meta">
+                      <span>Article · 8 min read</span>
+                      <span class="badge badge-success">+15 XP earned</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="content-card">
+                  <div class="content-card-icon card-icon-accent">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+                  </div>
+                  <div class="content-card-body">
+                    <a href="daily-feed.html" class="content-card-title">Building a Scalable Redis Caching Layer</a>
+                    <div class="content-card-meta">
+                      <span>Video · 22 min</span>
+                      <span class="badge badge-neutral">20 XP</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- Market Insights (narrow) -->
+          <div class="bento-col-2">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Market Insights</div>
+                <span class="badge badge-accent">Live</span>
+              </div>
+              <p class="text-sm text-secondary mb-4">Top in-demand skills this quarter</p>
+              <ul class="insight-list">
+                <li>
+                  <span class="insight-rank">1</span>
+                  <span class="insight-name">TypeScript</span>
+                  <span class="badge badge-success">+18%</span>
+                </li>
+                <li>
+                  <span class="insight-rank">2</span>
+                  <span class="insight-name">Kubernetes</span>
+                  <span class="badge badge-success">+14%</span>
+                </li>
+                <li>
+                  <span class="insight-rank">3</span>
+                  <span class="insight-name">GraphQL</span>
+                  <span class="badge badge-success">+9%</span>
+                </li>
+              </ul>
+              <a href="market-insights.html" class="btn btn-secondary btn-sm btn-block mt-4">View insights</a>
+            </div>
+          </div>
+
+          <!-- Roadmap Progress (wide) -->
+          <div class="bento-col-2">
+            <section>
+              <div class="section-title">
+                <h2>Roadmap Progress</h2>
+                <a href="roadmap-editor.html" class="text-sm">View roadmap →</a>
+              </div>
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <div class="card-title">Backend → Senior</div>
+                    <p class="text-sm text-secondary">Target: Senior Backend Developer</p>
+                  </div>
+                  <span class="badge badge-primary">Backend</span>
+                </div>
+                <div class="progress-bar progress-lg mb-2">
+                  <div class="progress-bar-fill" style="width: 35%;"></div>
+                </div>
+                <div class="flex items-center justify-between mb-4">
+                  <span class="text-sm text-secondary">7 of 20 skills complete</span>
+                  <span class="text-sm font-bold">35%</span>
+                </div>
+                <div class="mini-node-list">
+                  <div class="mini-node">
+                    <span class="mini-node-dot complete"></span>
+                    <span class="mini-node-name">Docker &amp; Containerization</span>
+                    <span class="badge badge-success">Complete</span>
+                  </div>
+                  <div class="mini-node">
+                    <span class="mini-node-dot in-progress"></span>
+                    <span class="mini-node-name">PostgreSQL &amp; Indexing</span>
+                    <span class="badge badge-warning">In Progress</span>
+                  </div>
+                  <div class="mini-node">
+                    <span class="mini-node-dot not-started"></span>
+                    <span class="mini-node-name">System Design Fundamentals</span>
+                    <span class="badge badge-neutral">Not Started</span>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- Recent Achievements (narrow) -->
+          <div class="bento-col-2">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Recent Achievements</div>
+              </div>
+              <ul class="achievement-list">
+                <li>
+                  <div class="achievement-list-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+                  </div>
+                  <div class="achievement-list-body">
+                    <div class="achievement-list-name">Week Warrior</div>
+                    <div class="achievement-list-desc">Maintained a 7-day streak</div>
+                  </div>
+                  <span class="text-xs text-tertiary">2d ago</span>
+                </li>
+                <li>
+                  <div class="achievement-list-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+                  </div>
+                  <div class="achievement-list-body">
+                    <div class="achievement-list-name">First Steps</div>
+                    <div class="achievement-list-desc">Completed your first skill</div>
+                  </div>
+                  <span class="text-xs text-tertiary">5d ago</span>
+                </li>
+                <li>
+                  <div class="achievement-list-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                  </div>
+                  <div class="achievement-list-body">
+                    <div class="achievement-list-name">Quick Learner</div>
+                    <div class="achievement-list-desc">Completed 5 skills in a month</div>
+                  </div>
+                  <span class="text-xs text-tertiary">1w ago</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- ===== Footer ===== -->
+    <footer class="footer">
+      <div class="footer-inner">
+        <div class="footer-top">
+          <div class="footer-brand">
+            <a href="index.html" class="navbar-brand">
+              <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="footer-logo-grad" x1="0" y1="0" x2="32" y2="32">
+                    <stop stop-color="#4c8dff"/>
+                    <stop offset="1" stop-color="#2dd4bf"/>
+                  </linearGradient>
+                </defs>
+                <rect width="32" height="32" rx="8" fill="url(#footer-logo-grad)"/>
+                <path d="M8 23L14 17L18 21L24 9" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="8" cy="23" r="2.5" fill="#fff"/>
+                <circle cx="24" cy="9" r="2.5" fill="#fff"/>
+              </svg>
+              DevTrack
+            </a>
+            <p>The roadmap that stays current with real market demand. Track your skills, close the gaps, and reach senior+ faster.</p>
+          </div>
+          <div class="footer-links">
+            <div>
+              <h4>Product</h4>
+              <ul>
+                <li><a href="index.html">Features</a></li>
+                <li><a href="roadmaps.html">Roadmaps</a></li>
+                <li><a href="market-insights.html">Market Insights</a></li>
+                <li><a href="daily-feed.html">Daily Feed</a></li>
+              </ul>
+            </div>
+            <div>
+              <h4>Company</h4>
+              <ul>
+                <li><a href="#">About</a></li>
+                <li><a href="#">Privacy</a></li>
+                <li><a href="#">Terms</a></li>
+                <li><a href="#">Contact</a></li>
+              </ul>
+            </div>
+            <div>
+              <h4>Resources</h4>
+              <ul>
+                <li><a href="#">Documentation</a></li>
+                <li><a href="#">API Reference</a></li>
+                <li><a href="#">Blog</a></li>
+                <li><a href="#">Community</a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <p>&copy; 2026 DevTrack. All rights reserved.</p>
+          <div class="footer-social">
+            <a href="#" aria-label="Twitter"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+            <a href="#" aria-label="GitHub"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a>
+            <a href="#" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+  </body>
+</html>

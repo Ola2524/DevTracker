@@ -1,6 +1,25 @@
-import { PrismaClient, Track, DeveloperLevel } from '@prisma/client';
+import { PrismaClient, Track } from '@prisma/client';
+import bcrypt from 'bcryptjs';
+import { readFileSync } from 'fs';
+import { resolve } from 'path';
 
 const prisma = new PrismaClient();
+
+interface TestAccount {
+  email: string;
+  password: string;
+  role: string;
+}
+
+function loadTestAccounts(): TestAccount[] {
+  try {
+    const raw = readFileSync(resolve(__dirname, '../../.syntera/test-accounts.json'), 'utf-8');
+    return JSON.parse(raw) as TestAccount[];
+  } catch {
+    console.warn('No .syntera/test-accounts.json found; skipping test account seeding.');
+    return [];
+  }
+}
 
 async function main() {
   console.log('Seeding database...');
@@ -58,6 +77,24 @@ async function main() {
         source: 'seed',
       },
     });
+  }
+
+  // Seed test accounts from .syntera/test-accounts.json
+  const accounts = loadTestAccounts();
+  for (const account of accounts) {
+    const passwordHash = await bcrypt.hash(account.password, 10);
+    await prisma.user.upsert({
+      where: { email: account.email },
+      update: { passwordHash },
+      create: {
+        email: account.email,
+        passwordHash,
+        name: account.role === 'test' ? 'Test User' : account.email.split('@')[0],
+      },
+    });
+  }
+  if (accounts.length > 0) {
+    console.log(`Seeded ${accounts.length} test account(s).`);
   }
 
   console.log('Seed complete.');

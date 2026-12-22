@@ -1,0 +1,18 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: devtracker-uat
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Ola2524/DevTracker
+    targetRevision: main
+    path: k8s/overlays/uat
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: devtracker-uat
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

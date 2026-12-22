@@ -16,3 +16,7 @@ frontend/.next
 backend/dist
 frontend/out
 frontend/.next/standalone
+k8s/
+.github/
+*.md
+!README.md

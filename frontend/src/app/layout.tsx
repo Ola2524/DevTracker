@@ -13,9 +13,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "DevTrack — Level up your developer career",
+  title: "DevTrack — Developer Skill Tracking",
   description:
-    "DevTrack turns your learning into a game: earn XP, build roadmaps, keep your streak alive.",
+    "Turn your learning into a game. Earn XP, build roadmaps, keep your streak alive, and watch your skills grow with DevTrack's daily feed.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

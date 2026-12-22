@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  allowedDevOrigins: ["*.proxy.syntera-happybox.obelion.ai"],
 };
 
 export default nextConfig;

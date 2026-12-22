@@ -1,0 +1,113 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+  id-token: write # for AWS
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # No lockfiles exist in the repo, so we use "npm install" instead of "npm ci"
+      - name: Lint backend
+        run: cd backend && npm install && npm run lint
+      - name: Lint frontend
+        run: cd frontend && npm install && npm run lint
+
+  test:
+    needs: lint
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: devtrack
+          POSTGRES_PASSWORD: devtrack
+          POSTGRES_DB: devtrack
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # No lockfiles exist in the repo, so we use "npm install" instead of "npm ci"
+      - name: Install backend deps
+        run: cd backend && npm install
+      - name: Run backend tests
+        env:
+          DATABASE_URL: postgresql://devtrack:devtrack@localhost:5432/devtrack?schema=public
+          REDIS_URL: redis://localhost:6379
+        run: |
+          cd backend
+          npx prisma migrate deploy
+          npm test
+      - name: Install frontend deps
+        # No frontend test script exists, so only install dependencies
+        run: cd frontend && npm install
+
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # No lockfiles exist in the repo, so we use "npm install" instead of "npm ci"
+      - name: Build backend
+        run: cd backend && npm install && npm run build
+      - name: Build frontend
+        run: cd frontend && npm install && npm run build
+      - name: Upload backend dist artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-dist
+          path: backend/dist
+      - name: Upload frontend .next artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-next
+          path: frontend/.next
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+      - name: Deploy
+        run: |
+          aws ecr get-login-password --region ${{ secrets.AWS_REGION }} | docker login --username AWS --password-stdin ${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.${{ secrets.AWS_REGION }}.amazonaws.com
+          docker build -t devtracker:${{ github.sha }} .
+          docker tag devtracker:${{ github.sha }} ${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.${{ secrets.AWS_REGION }}.amazonaws.com/devtracker:${{ github.sha }}
+          docker push ${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.${{ secrets.AWS_REGION }}.amazonaws.com/devtracker:${{ github.sha }}
+          kubectl apply -f k8s/argocd/devtracker-prod.yaml

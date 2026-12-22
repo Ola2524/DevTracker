@@ -1,0 +1,27 @@
+# NOTE: This CronJob is a placeholder. The ECR registry/region/account ID and the
+# docker-login flow must be adjusted to the actual CI/CD integration (e.g. ECR
+# token renewal via IRSA, or replaced by the standard ecr-secret-renew CronJob
+# pattern) before use in a real cluster.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: devtracker-ecr-push
+  labels:
+    app: devtracker-app
+spec:
+  schedule: "0 * * * *"
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: ecr-push
+              image: amazon/aws-cli:latest
+              imagePullPolicy: IfNotPresent
+              command:
+                - /bin/sh
+                - -c
+                - 'aws ecr get-login-password | docker login --username AWS --password-stdin <ACCOUNT_ID>.dkr.ecr.<REGION>.amazonaws.com'

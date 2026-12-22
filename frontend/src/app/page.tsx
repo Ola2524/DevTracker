@@ -1,69 +1,76 @@
-import Image from "next/image";
+import Hero from "@/components/Hero";
+import FaqAccordion from "@/components/FaqAccordion";
+
+const faqItems = [
+  {
+    id: "what-is-devtrack",
+    question: "What is DevTrack?",
+    answer:
+      "DevTrack is a learning platform for developers that combines personalized roadmaps, a daily feed of curated content, and gamification (XP, streaks, achievements) to keep your skills growing consistently.",
+  },
+  {
+    id: "how-assessment-works",
+    question: "How does the skill assessment work?",
+    answer:
+      "You take a short skill assessment that calibrates your starting level across key topics. Your results are used to tailor your roadmap and the content you see in your daily feed.",
+  },
+  {
+    id: "xp-and-streaks",
+    question: "How do I earn XP and keep my streak?",
+    answer:
+      "You earn XP by completing content in your daily feed — articles, videos, quizzes, and exercises. Completing items day after day builds your streak, and achievements unlock as you hit milestones.",
+  },
+  {
+    id: "how-roadmaps-built",
+    question: "How are roadmaps built?",
+    answer:
+      "Roadmaps are generated from your assessment results and goals, breaking a skill area into ordered steps. You progress through them at your own pace and can track completion on your dashboard.",
+  },
+  {
+    id: "daily-feed-personalization",
+    question: "How is the daily feed personalized?",
+    answer:
+      "The daily feed is tuned to your roadmap and current level, surfacing a fresh mix of articles, videos, quizzes, and exercises each day so the content always matches where you are.",
+  },
+  {
+    id: "notification-preferences",
+    question: "How do I manage notification preferences?",
+    answer:
+      "In your settings you can choose your reminder channels, set your daily reminder time, and control data privacy options — so notifications arrive exactly how and when you want them.",
+  },
+];
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <main className="flex flex-1 flex-col">
+      <Hero />
+      <section className="max-w-3xl mx-auto px-6 py-16">
+        <h2 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50 sm:text-3xl">
+          Frequently Asked Questions
+        </h2>
+        <p className="mt-3 text-zinc-600 dark:text-zinc-400">
+          Everything you need to know about getting started with DevTrack —
+          from your first assessment to daily streaks and roadmaps.
+        </p>
+        <div className="mt-8">
+          <FaqAccordion items={faqItems} />
+        </div>
+      </section>
+      <footer className="border-t border-zinc-200 py-8 dark:border-zinc-800">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-6 sm:flex-row">
+          <p className="text-sm text-zinc-500 dark:text-zinc-400">
+            &copy; {new Date().getFullYear()} DevTrack. All rights reserved.
           </p>
+          <div className="flex items-center gap-6 text-sm text-zinc-500 dark:text-zinc-400">
+            <a href="/login" className="transition-colors hover:text-brand-primary">
+              Log in
+            </a>
+            <a href="/assessment" className="transition-colors hover:text-brand-primary">
+              Assessment
+            </a>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+      </footer>
+    </main>
   );
 }

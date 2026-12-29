@@ -1,5 +1,6 @@
 import { Router, type Request, type Response } from 'express';
 import { marketRouter } from './market';
+import { authRouter } from './auth';
 
 export const router = Router();
 
@@ -13,8 +14,8 @@ router.get('/', (_req: Request, res: Response) => {
 });
 
 router.use('/market', marketRouter);
+router.use('/auth', authRouter);
 // TODO: Mount feature routers as they are implemented:
-// router.use('/auth', authRouter);
 // router.use('/assessment', assessmentRouter);
 // router.use('/roadmaps', roadmapsRouter);
 // router.use('/feed', feedRouter);

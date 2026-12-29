@@ -1,9 +1,34 @@
+import { readFileSync } from 'fs';
+import { join } from 'path';
 import { PrismaClient, Track, DeveloperLevel } from '@prisma/client';
+import bcrypt from 'bcryptjs';
 
 const prisma = new PrismaClient();
 
 async function main() {
   console.log('Seeding database...');
+
+  // Seed test user from .syntera/test-accounts.json (password never hardcoded)
+  const TEST_EMAIL = 'syntera.test+devtracker7025a9@example.com';
+  try {
+    const accounts = JSON.parse(
+      readFileSync(join(__dirname, '..', '..', '.syntera', 'test-accounts.json'), 'utf-8'),
+    ) as Array<{ email: string; password: string }>;
+    const entry = accounts.find((a) => a.email === TEST_EMAIL);
+    if (!entry) {
+      console.warn(`No test account entry found for ${TEST_EMAIL}; skipping user seed.`);
+    } else {
+      const hashed = await bcrypt.hash(entry.password, 10);
+      await prisma.user.upsert({
+        where: { email: TEST_EMAIL },
+        update: {},
+        create: { email: TEST_EMAIL, passwordHash: hashed, name: 'Test User' },
+      });
+      console.log(`Seeded test user ${TEST_EMAIL}.`);
+    }
+  } catch (err) {
+    console.warn('Could not read .syntera/test-accounts.json; skipping user seed.', err);
+  }
 
   // Seed market skill data for each track
   const frontendSkills = [

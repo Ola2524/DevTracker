@@ -67,188 +67,191 @@ export default function Hero() {
       : null;
 
   return (
-    <div className="pt-12 pb-16 sm:pt-20 sm:pb-16">
-      {/* Hero */}
-      <section className="mb-12">
-        <p className="text-sm font-medium uppercase tracking-wide text-[var(--color-text-tertiary)]">
-          DevTrack
-        </p>
-        <h1 className="mt-2 text-4xl font-extrabold tracking-tight text-[var(--color-text-primary)] sm:text-5xl">
-          Market skills for{" "}
-          <span className="text-gradient">{DEFAULT_TRACK}</span>
-        </h1>
-        <p className="mt-4 max-w-2xl text-lg leading-7 text-[var(--color-text-secondary)]">
-          Live demand data for the skills employers are hiring for, and how
-          your roadmap covers them.
-        </p>
-        <div className="mt-8">
-          <a
-            href="#features"
-            className="inline-flex items-center justify-center gap-2 rounded-lg bg-[var(--color-primary)] px-6 py-3 text-sm font-semibold text-white shadow-sm transition-colors duration-200 hover:bg-[var(--color-primary-dark)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2"
-          >
-            Get started
-            <svg
-              aria-hidden="true"
-              className="h-4 w-4"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
+    <section
+      className="relative min-h-[calc(100vh-80px)] overflow-hidden pt-24 pb-20"
+      style={{ background: "var(--hero-bg)" }}
+    >
+      <div className="hero-glow" aria-hidden="true" />
+
+      <div className="relative z-10 mx-auto grid w-full max-w-[1500px] gap-16 px-6 sm:px-10 lg:grid-cols-2 lg:items-center lg:px-14">
+        {/* Left column */}
+        <div>
+          <p className="hero-eyebrow">AI Career Copilot for Developers</p>
+          <h1 className="mt-5 text-5xl font-extrabold leading-[1.1] tracking-tight text-[var(--hero-text-primary)] sm:text-6xl lg:text-[5rem]">
+            Level up your
+            <br />
+            dev career <span className="hero-heading-glow">smarter.</span>
+            <span className="hero-cursor" aria-hidden="true" />
+          </h1>
+          <p className="mt-6 max-w-[640px] text-xl leading-[1.7] text-[var(--hero-text-secondary)]">
+            Know exactly what to learn next, powered by{" "}
+            <strong className="font-semibold text-[var(--hero-text-primary)]">
+              live job data
+            </strong>{" "}
+            — so you reach senior faster.
+          </p>
+          <div className="mt-10 flex flex-wrap items-center gap-4">
+            <a
+              href="/register"
+              className="rounded-xl bg-[var(--hero-accent)] px-9 py-4 text-lg font-bold text-white transition-all hover:brightness-110"
+              style={{ boxShadow: "0 10px 30px rgba(37, 99, 235, 0.45)" }}
             >
-              <path d="M5 12h14" />
-              <path d="m12 5 7 7-7 7" />
-            </svg>
-          </a>
+              Start your quest →
+            </a>
+            <a
+              href="#how-it-works"
+              className="rounded-xl border border-[var(--hero-border)] bg-transparent px-9 py-4 text-lg font-semibold text-[var(--hero-text-primary)] transition-colors hover:bg-[var(--hero-pill-bg)]"
+            >
+              See how it works
+            </a>
+          </div>
+          <p className="mt-4 font-mono text-sm text-[var(--hero-text-caption)]">
+            Free · No credit card · Report in under 5 minutes
+          </p>
+          <div className="mt-12 flex items-center gap-3">
+            <span className="hero-scroll-mouse" aria-hidden="true" />
+            <span className="font-mono text-sm text-[var(--hero-text-caption)]">
+              Scroll to see how it works
+            </span>
+          </div>
         </div>
-      </section>
 
-      {loading && (
-        <section aria-busy="true" aria-label="Loading market data">
-          <div className="grid gap-4 sm:grid-cols-3">
-            {[0, 1, 2].map((i) => (
-              <div
-                key={i}
-                className="h-28 animate-pulse rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)]"
-              />
-            ))}
-          </div>
-          <div className="mt-8 space-y-3">
-            {[0, 1, 2, 3, 4].map((i) => (
-              <div
-                key={i}
-                className="h-12 animate-pulse rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)]"
-              />
-            ))}
-          </div>
-        </section>
-      )}
-
-      {!loading && error && (
-        <section
-          role="alert"
-          className="rounded-xl border border-[var(--color-warning)] bg-[var(--color-surface)] p-6"
-        >
-          <h2 className="text-lg font-semibold text-[var(--color-text-primary)]">
-            Could not load market data
-          </h2>
-          <p className="mt-2 text-sm text-[var(--color-text-secondary)]">
-            {error}. Check your connection and try again.
-          </p>
-          <button
-            type="button"
-            onClick={retry}
-            className="mt-4 inline-flex h-10 items-center justify-center rounded-lg bg-[var(--color-primary)] px-4 text-sm font-medium text-white transition-colors hover:bg-[var(--color-primary-dark)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2"
-          >
-            Retry
-          </button>
-        </section>
-      )}
-
-      {!loading && !error && topSkills.length === 0 && (
-        <section className="flex flex-col items-center gap-3 py-16 text-center">
-          <div
-            aria-hidden
-            className="flex h-12 w-12 items-center justify-center rounded-full bg-[var(--color-surface)]"
-          >
-            <span className="text-xl">📊</span>
-          </div>
-          <h2 className="text-lg font-semibold text-[var(--color-text-primary)]">
-            No market data yet
-          </h2>
-          <p className="max-w-sm text-sm text-[var(--color-text-secondary)]">
-            There are no skills recorded for the {DEFAULT_TRACK} track yet.
-            Market data will appear here once it is collected.
-          </p>
-        </section>
-      )}
-
-      {!loading && !error && topSkills.length > 0 && (
-        <>
-          {coveragePct && (
-            <section
-              aria-label="Roadmap coverage"
-              className="mb-10 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6"
-            >
-              <p className="text-sm font-medium text-[var(--color-text-secondary)]">
-                Roadmap coverage
+        {/* Right column */}
+        <div className="relative">
+          {loading && (
+            <div className="flex flex-col items-center gap-4 py-16">
+              <div className="h-64 w-full animate-pulse rounded-2xl border border-[var(--hero-border)] bg-[var(--hero-card-bg)]" />
+              <p className="font-mono text-sm text-[var(--hero-text-caption)]">
+                Loading your report…
               </p>
-              <p className="mt-1 text-3xl font-extrabold tracking-tight text-[var(--color-text-primary)]">
-                {coveragePct}
-              </p>
-              <p className="mt-2 text-sm text-[var(--color-text-tertiary)]">
-                Share of top market skills present in your roadmap.
-              </p>
-            </section>
+            </div>
           )}
 
-          <section aria-labelledby="top-skills-heading">
-            <h2
-              id="top-skills-heading"
-              className="text-2xl font-bold tracking-tight text-[var(--color-text-primary)]"
-            >
-              Top skills in demand
-            </h2>
-            <ul className="mt-6 divide-y divide-[var(--color-border)] overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)]">
-              {topSkills.map((skill) => (
-                <li
-                  key={skill.skillName}
-                  className="flex items-center justify-between gap-4 px-4 py-3 transition-colors hover:bg-[var(--color-border)]/40 sm:px-6"
-                >
-                  <span className="min-w-0 truncate text-sm font-medium text-[var(--color-text-primary)]">
-                    {skill.skillName}
-                  </span>
-                  <span className="flex shrink-0 items-center gap-2">
-                    {skill.inUserRoadmap ? (
-                      <span className="rounded-full border border-[var(--color-accent)]/30 bg-[var(--color-accent)]/10 px-2.5 py-0.5 text-xs font-medium text-[var(--color-accent-dark)]">
-                        In roadmap
-                      </span>
-                    ) : (
-                      <span className="rounded-full border border-[var(--color-border)] px-2.5 py-0.5 text-xs font-medium text-[var(--color-text-tertiary)]">
-                        Missing
-                      </span>
-                    )}
-                    <span className="text-xs tabular-nums text-[var(--color-text-tertiary)]">
-                      #{skill.demandRank}
-                    </span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </section>
-
-          {missing.length > 0 && (
-            <section aria-labelledby="missing-heading" className="mt-12">
-              <h2
-                id="missing-heading"
-                className="text-2xl font-bold tracking-tight text-[var(--color-text-primary)]"
-              >
-                Missing from your roadmap
+          {!loading && error && (
+            <div className="hero-card hero-card--job">
+              <h2 className="text-lg font-semibold text-[var(--hero-text-primary)]">
+                Could not load your report
               </h2>
-              <p className="mt-2 text-sm text-[var(--color-text-secondary)]">
-                High-demand skills worth adding next.
+              <p className="mt-2 text-sm text-[var(--hero-text-secondary)]">
+                {error}
               </p>
-              <div className="mt-6 flex flex-wrap gap-2">
-                {missing.map((skill) => (
-                  <span
-                    key={skill.skillName}
-                    className="rounded-full border border-[var(--color-warning)]/30 bg-[var(--color-warning)]/10 px-3 py-1 text-sm font-medium text-[var(--color-text-primary)]"
-                  >
-                    {skill.skillName}
-                  </span>
-                ))}
-              </div>
-            </section>
+              <button
+                type="button"
+                onClick={retry}
+                className="mt-4 rounded-lg bg-[var(--hero-accent)] px-4 py-2 text-sm font-semibold text-white"
+              >
+                Retry
+              </button>
+            </div>
           )}
 
-          {skills?.isStale && (
-            <p className="mt-10 text-xs text-[var(--color-text-tertiary)]">
-              Data last updated {skills.lastUpdated} and may be out of date.
-            </p>
+          {!loading && !error && topSkills.length === 0 && (
+            <div className="hero-card hero-card--job">
+              <p className="text-center text-sm text-[var(--hero-text-secondary)]">
+                No market data yet — your report will appear once skills are
+                collected.
+              </p>
+            </div>
           )}
-        </>
-      )}
-    </div>
+
+          {!loading && !error && topSkills.length > 0 && (
+            <>
+              <span className="hero-pill absolute -top-5 left-2 z-20">
+                ✨ 3 new job matches
+              </span>
+              <span className="hero-pill absolute -top-2 right-2 z-20">
+                🧠 Learn next: {topSkills[0]?.skillName ?? "Docker"}
+              </span>
+
+              <div className="hero-card hero-card--report relative z-10">
+                <p className="hero-eyebrow text-[0.8125rem]">
+                  Your Report · Example
+                </p>
+                <div className="mt-5 flex items-center gap-5">
+                  <div className="hero-hexagon" aria-hidden="true">
+                    <span className="hero-hexagon-rank">MID</span>
+                    <span className="hero-hexagon-label">Rank</span>
+                  </div>
+                  <div>
+                    <h2 className="text-2xl font-bold text-[var(--hero-text-primary)]">
+                      Mid-level Backend
+                    </h2>
+                    <p className="mt-1 text-[0.9375rem] text-[var(--hero-text-secondary)]">
+                      Your level, from your CV
+                    </p>
+                  </div>
+                </div>
+                <div className="mt-6 flex flex-wrap gap-2">
+                  {topSkills.slice(0, 3).map((skill, index) => {
+                    const variant = skill.inUserRoadmap
+                      ? "hero-chip hero-chip--ok"
+                      : index === 2
+                        ? "hero-chip hero-chip--warn"
+                        : "hero-chip hero-chip--miss";
+                    const prefix = skill.inUserRoadmap
+                      ? "✓ "
+                      : index === 2
+                        ? "⚠ "
+                        : "✕ ";
+                    const suffix = !skill.inUserRoadmap && index === 2 ? " 3/6" : "";
+                    return (
+                      <span key={skill.skillName} className={variant}>
+                        {prefix}
+                        {skill.skillName}
+                        {suffix}
+                      </span>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="hero-card hero-card--job relative z-10 mt-16">
+                <p className="hero-eyebrow text-[0.8125rem]">
+                  Best Job For You
+                </p>
+                <div className="mt-5 flex items-center gap-5">
+                  <div className="relative h-16 w-16">
+                    <svg
+                      className="hero-ring"
+                      viewBox="0 0 64 64"
+                      aria-hidden="true"
+                    >
+                      <circle className="hero-ring-track" cx="32" cy="32" r="26" />
+                      <circle className="hero-ring-fill" cx="32" cy="32" r="26" />
+                    </svg>
+                    <span className="absolute inset-0 flex items-center justify-center text-sm font-bold text-[var(--hero-text-primary)]">
+                      91%
+                    </span>
+                  </div>
+                  <div>
+                    <h2 className="text-xl font-bold text-[var(--hero-text-primary)]">
+                      Backend Engineer
+                    </h2>
+                    <p className="mt-1 text-sm text-[var(--hero-text-secondary)]">
+                      91% match · Acme Corp
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <span className="hero-pill absolute -bottom-5 left-4 z-20">
+                ⚡ Profile 85% complete
+              </span>
+              <p className="mt-6 text-right text-sm text-[var(--hero-text-caption)]">
+                Example data for illustration.
+              </p>
+            </>
+          )}
+        </div>
+      </div>
+
+      <div className="hero-dots" aria-hidden="true">
+        <span className="hero-dot hero-dot--active" />
+        <span className="hero-dot" />
+        <span className="hero-dot" />
+        <span className="hero-dot" />
+        <span className="hero-dot" />
+      </div>
+    </section>
   );
 }

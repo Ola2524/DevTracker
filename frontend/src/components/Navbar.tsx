@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
@@ -12,6 +13,20 @@ import { useEffect, useState } from "react";
  */
 export default function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isAuthed, setIsAuthed] = useState(false);
+  const router = useRouter();
+
+  // Check for an access token on mount to decide which actions to show.
+  useEffect(() => {
+    setIsAuthed(Boolean(localStorage.getItem("accessToken")));
+  }, []);
+
+  function handleLogout() {
+    localStorage.removeItem("accessToken");
+    localStorage.removeItem("refreshToken");
+    setIsAuthed(false);
+    router.push("/login");
+  }
 
   // Lock body scroll while the mobile menu is open (same as the reference).
   useEffect(() => {
@@ -125,20 +140,32 @@ export default function Navbar() {
         }`}
       >
         <nav className="mx-auto flex w-full max-w-5xl flex-col gap-2 px-4 py-4 sm:px-6" aria-label="Mobile">
-          <Link
-            href="/login"
-            className="rounded-lg px-4 py-3 text-sm font-medium text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-surface)] hover:text-[var(--color-text-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
-            onClick={closeMenu}
-          >
-            Log In
-          </Link>
-          <Link
-            href="/register"
-            className="rounded-lg bg-[var(--color-primary)] px-4 py-3 text-center text-sm font-medium text-white shadow-sm transition-colors hover:bg-[var(--color-primary-dark)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
-            onClick={closeMenu}
-          >
-            Get Started
-          </Link>
+          {isAuthed ? (
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-center text-sm font-medium text-[var(--color-text-primary)] transition-colors hover:bg-[var(--color-surface)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
+            >
+              Logout
+            </button>
+          ) : (
+            <>
+              <Link
+                href="/login"
+                className="rounded-lg px-4 py-3 text-sm font-medium text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-surface)] hover:text-[var(--color-text-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
+                onClick={closeMenu}
+              >
+                Log In
+              </Link>
+              <Link
+                href="/register"
+                className="rounded-lg bg-[var(--color-primary)] px-4 py-3 text-center text-sm font-medium text-white shadow-sm transition-colors hover:bg-[var(--color-primary-dark)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
+                onClick={closeMenu}
+              >
+                Get Started
+              </Link>
+            </>
+          )}
         </nav>
       </div>
     </header>

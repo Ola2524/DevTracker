@@ -1,9 +1,15 @@
 import type { MarketInsightsResponse, MarketSkillsResponse } from "@/types/api";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
+// Normalize the base so the final URL always contains exactly one /api/v1:
+// NEXT_PUBLIC_API_URL may already include it (e.g. http://localhost:4000/api/v1).
+// Default to a same-origin relative base ("/api/v1") — the Next.js dev server
+// rewrites /api/v1/* to the Express backend, so this works from any origin.
+const RAW_API_URL = process.env.NEXT_PUBLIC_API_URL || "";
+const API_URL = RAW_API_URL.replace(/\/api\/v1\/?$/, "");
 
 export async function fetchApi<T>(endpoint: string, options?: RequestInit): Promise<T> {
-  const res = await fetch(`${API_URL}/api/v1${endpoint}`, {
+  const base = API_URL === "" ? "/api/v1" : API_URL.endsWith("/api/v1") ? API_URL : `${API_URL}/api/v1`;
+  const res = await fetch(`${base}${endpoint}`, {
     ...options,
     headers: {
       "Content-Type": "application/json",

@@ -3,6 +3,11 @@
 import { useEffect, useState } from "react";
 import { getMarketSkills, getMarketInsights } from "@/lib/api";
 import type { MarketInsightsResponse, MarketSkillsResponse } from "@/types/api";
+import Navbar from "@/components/Navbar";
+import Features from "@/components/Features";
+import HowItWorks from "@/components/HowItWorks";
+import ClosingCTA from "@/components/ClosingCTA";
+import Footer from "@/components/Footer";
 
 const DEFAULT_TRACK = "frontend";
 
@@ -68,6 +73,7 @@ export default function Home() {
 
   return (
     <div className="flex min-h-screen flex-col bg-[var(--color-background)] font-sans">
+      <Navbar />
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
         {/* Hero */}
         <section className="mb-12">
@@ -82,7 +88,33 @@ export default function Home() {
             Live demand data for the skills employers are hiring for, and how
             your roadmap covers them.
           </p>
+          <div className="mt-8">
+            <a
+              href="#features"
+              className="inline-flex items-center justify-center gap-2 rounded-lg bg-[var(--color-primary)] px-6 py-3 text-sm font-semibold text-white shadow-sm transition-colors duration-200 hover:bg-[var(--color-primary-dark)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2"
+            >
+              Get started
+              <svg
+                aria-hidden="true"
+                className="h-4 w-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M5 12h14" />
+                <path d="m12 5 7 7-7 7" />
+              </svg>
+            </a>
+          </div>
         </section>
+
+        <div id="features">
+          <Features />
+        </div>
+        <HowItWorks />
 
         {loading && (
           <section aria-busy="true" aria-label="Loading market data">
@@ -230,6 +262,8 @@ export default function Home() {
           </>
         )}
       </main>
+      <ClosingCTA />
+      <Footer />
     </div>
   );
 }

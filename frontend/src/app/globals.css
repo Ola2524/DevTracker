@@ -2,7 +2,21 @@
 
 :root {
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #0f172a;
+
+  /* ===== DevTrack brand tokens (from design/index.html mockup) ===== */
+  --color-primary: #4c8dff;
+  --color-primary-dark: #3b72d9;
+  --color-accent: #2dd4bf;
+  --color-accent-dark: #14b8a6;
+  --color-warning: #f59e0b;
+  --color-background: #ffffff;
+  --color-surface: #f8fafc;
+  --color-text-primary: #0f172a;
+  --color-text-secondary: #475569;
+  --color-text-tertiary: #94a3b8;
+  --color-border: #e2e8f0;
+  --gradient-primary: linear-gradient(135deg, #4c8dff 0%, #2dd4bf 100%);
 }
 
 @theme inline {
@@ -15,12 +29,32 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --background: #0a0a0a;
-    --foreground: #ededed;
+    --foreground: #f8fafc;
+
+    --color-primary: #6ea3ff;
+    --color-primary-dark: #4c8dff;
+    --color-accent: #2dd4bf;
+    --color-accent-dark: #14b8a6;
+    --color-warning: #f59e0b;
+    --color-background: #0a0a0a;
+    --color-surface: #171717;
+    --color-text-primary: #f8fafc;
+    --color-text-secondary: #cbd5e1;
+    --color-text-tertiary: #94a3b8;
+    --color-border: #334155;
   }
 }
 
+/* Gradient text effect used in the mockup */
+.text-gradient {
+  background: var(--gradient-primary);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--color-background);
+  color: var(--color-text-primary);
   font-family: Arial, Helvetica, sans-serif;
 }

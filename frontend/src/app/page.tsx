@@ -1,68 +1,234 @@
-import Image from "next/image";
+"use client";
+
+import { useEffect, useState } from "react";
+import { getMarketSkills, getMarketInsights } from "@/lib/api";
+import type { MarketInsightsResponse, MarketSkillsResponse } from "@/types/api";
+
+const DEFAULT_TRACK = "frontend";
 
 export default function Home() {
+  const [skills, setSkills] = useState<MarketSkillsResponse | null>(null);
+  const [insights, setInsights] = useState<MarketInsightsResponse | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function load() {
+      try {
+        const [skillsRes, insightsRes] = await Promise.all([
+          getMarketSkills(DEFAULT_TRACK),
+          getMarketInsights(DEFAULT_TRACK),
+        ]);
+        if (cancelled) return;
+        setSkills(skillsRes);
+        setInsights(insightsRes);
+        setError(null);
+      } catch (err) {
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : String(err));
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+    void load();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const topSkills = insights?.topSkills ?? skills?.skills ?? [];
+  const missing = insights?.missingFromRoadmap ?? [];
+  const coverage = insights?.roadmapCoverage;
+
+  function retry() {
+    setLoading(true);
+    setError(null);
+    Promise.all([
+      getMarketSkills(DEFAULT_TRACK),
+      getMarketInsights(DEFAULT_TRACK),
+    ])
+      .then(([s, i]) => {
+        setSkills(s);
+        setInsights(i);
+      })
+      .catch((err: unknown) =>
+        setError(err instanceof Error ? err.message : String(err)),
+      )
+      .finally(() => setLoading(false));
+  }
+
+  const coveragePct =
+    coverage != null
+      ? Number(coverage) <= 1
+        ? `${Math.round(Number(coverage) * 100)}%`
+        : `${Math.round(Number(coverage))}%`
+      : null;
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <div className="flex min-h-screen flex-col bg-[var(--color-background)] font-sans">
+      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+        {/* Hero */}
+        <section className="mb-12">
+          <p className="text-sm font-medium uppercase tracking-wide text-[var(--color-text-tertiary)]">
+            DevTrack
           </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+          <h1 className="mt-2 text-4xl font-extrabold tracking-tight text-[var(--color-text-primary)] sm:text-5xl">
+            Market skills for{" "}
+            <span className="text-gradient">{DEFAULT_TRACK}</span>
+          </h1>
+          <p className="mt-4 max-w-2xl text-lg leading-7 text-[var(--color-text-secondary)]">
+            Live demand data for the skills employers are hiring for, and how
+            your roadmap covers them.
+          </p>
+        </section>
+
+        {loading && (
+          <section aria-busy="true" aria-label="Loading market data">
+            <div className="grid gap-4 sm:grid-cols-3">
+              {[0, 1, 2].map((i) => (
+                <div
+                  key={i}
+                  className="h-28 animate-pulse rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)]"
+                />
+              ))}
+            </div>
+            <div className="mt-8 space-y-3">
+              {[0, 1, 2, 3, 4].map((i) => (
+                <div
+                  key={i}
+                  className="h-12 animate-pulse rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)]"
+                />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {!loading && error && (
+          <section
+            role="alert"
+            className="rounded-xl border border-[var(--color-warning)] bg-[var(--color-surface)] p-6"
           >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+            <h2 className="text-lg font-semibold text-[var(--color-text-primary)]">
+              Could not load market data
+            </h2>
+            <p className="mt-2 text-sm text-[var(--color-text-secondary)]">
+              {error}. Check your connection and try again.
+            </p>
+            <button
+              type="button"
+              onClick={retry}
+              className="mt-4 inline-flex h-10 items-center justify-center rounded-lg bg-[var(--color-primary)] px-4 text-sm font-medium text-white transition-colors hover:bg-[var(--color-primary-dark)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2"
+            >
+              Retry
+            </button>
+          </section>
+        )}
+
+        {!loading && !error && topSkills.length === 0 && (
+          <section className="flex flex-col items-center gap-3 py-16 text-center">
+            <div
+              aria-hidden
+              className="flex h-12 w-12 items-center justify-center rounded-full bg-[var(--color-surface)]"
+            >
+              <span className="text-xl">📊</span>
+            </div>
+            <h2 className="text-lg font-semibold text-[var(--color-text-primary)]">
+              No market data yet
+            </h2>
+            <p className="max-w-sm text-sm text-[var(--color-text-secondary)]">
+              There are no skills recorded for the {DEFAULT_TRACK} track yet.
+              Market data will appear here once it is collected.
+            </p>
+          </section>
+        )}
+
+        {!loading && !error && topSkills.length > 0 && (
+          <>
+            {coveragePct && (
+              <section
+                aria-label="Roadmap coverage"
+                className="mb-10 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6"
+              >
+                <p className="text-sm font-medium text-[var(--color-text-secondary)]">
+                  Roadmap coverage
+                </p>
+                <p className="mt-1 text-3xl font-extrabold tracking-tight text-[var(--color-text-primary)]">
+                  {coveragePct}
+                </p>
+                <p className="mt-2 text-sm text-[var(--color-text-tertiary)]">
+                  Share of top market skills present in your roadmap.
+                </p>
+              </section>
+            )}
+
+            <section aria-labelledby="top-skills-heading">
+              <h2
+                id="top-skills-heading"
+                className="text-2xl font-bold tracking-tight text-[var(--color-text-primary)]"
+              >
+                Top skills in demand
+              </h2>
+              <ul className="mt-6 divide-y divide-[var(--color-border)] overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)]">
+                {topSkills.map((skill) => (
+                  <li
+                    key={skill.skillName}
+                    className="flex items-center justify-between gap-4 px-4 py-3 transition-colors hover:bg-[var(--color-border)]/40 sm:px-6"
+                  >
+                    <span className="min-w-0 truncate text-sm font-medium text-[var(--color-text-primary)]">
+                      {skill.skillName}
+                    </span>
+                    <span className="flex shrink-0 items-center gap-2">
+                      {skill.inUserRoadmap ? (
+                        <span className="rounded-full border border-[var(--color-accent)]/30 bg-[var(--color-accent)]/10 px-2.5 py-0.5 text-xs font-medium text-[var(--color-accent-dark)]">
+                          In roadmap
+                        </span>
+                      ) : (
+                        <span className="rounded-full border border-[var(--color-border)] px-2.5 py-0.5 text-xs font-medium text-[var(--color-text-tertiary)]">
+                          Missing
+                        </span>
+                      )}
+                      <span className="text-xs tabular-nums text-[var(--color-text-tertiary)]">
+                        #{skill.demandRank}
+                      </span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+
+            {missing.length > 0 && (
+              <section aria-labelledby="missing-heading" className="mt-12">
+                <h2
+                  id="missing-heading"
+                  className="text-2xl font-bold tracking-tight text-[var(--color-text-primary)]"
+                >
+                  Missing from your roadmap
+                </h2>
+                <p className="mt-2 text-sm text-[var(--color-text-secondary)]">
+                  High-demand skills worth adding next.
+                </p>
+                <div className="mt-6 flex flex-wrap gap-2">
+                  {missing.map((skill) => (
+                    <span
+                      key={skill.skillName}
+                      className="rounded-full border border-[var(--color-warning)]/30 bg-[var(--color-warning)]/10 px-3 py-1 text-sm font-medium text-[var(--color-text-primary)]"
+                    >
+                      {skill.skillName}
+                    </span>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {skills?.isStale && (
+              <p className="mt-10 text-xs text-[var(--color-text-tertiary)]">
+                Data last updated {skills.lastUpdated} and may be out of date.
+              </p>
+            )}
+          </>
+        )}
       </main>
     </div>
   );

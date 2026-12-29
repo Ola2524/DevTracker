@@ -1,4 +1,10 @@
-import type { MarketInsightsResponse, MarketSkillsResponse } from "@/types/api";
+import type {
+  MarketInsightsResponse,
+  MarketSkillsResponse,
+  AuthResponse,
+  RefreshResponse,
+  MeResponse,
+} from "@/types/api";
 
 // Normalize the base so the final URL always contains exactly one /api/v1:
 // NEXT_PUBLIC_API_URL may already include it (e.g. http://localhost:4000/api/v1).
@@ -39,4 +45,24 @@ export async function getMarketSkills(track: string, limit?: number): Promise<Ma
 
 export async function getMarketInsights(track: string): Promise<MarketInsightsResponse> {
   return fetchApi<MarketInsightsResponse>(`/market/insights?track=${encodeURIComponent(track)}`);
+}
+
+export async function registerUser(email: string, password: string, name?: string): Promise<AuthResponse> {
+  return fetchApi<AuthResponse>('/auth/register', { method: 'POST', body: JSON.stringify({ email, password, name }) });
+}
+
+export async function loginUser(email: string, password: string): Promise<AuthResponse> {
+  return fetchApi<AuthResponse>('/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) });
+}
+
+export async function refreshTokens(refreshToken: string): Promise<RefreshResponse> {
+  return fetchApi<RefreshResponse>('/auth/refresh', { method: 'POST', body: JSON.stringify({ refreshToken }) });
+}
+
+export async function logoutUser(refreshToken: string, accessToken: string): Promise<{ message: string }> {
+  return fetchApi<{ message: string }>('/auth/logout', { method: 'POST', headers: { Authorization: `Bearer ${accessToken}` }, body: JSON.stringify({ refreshToken }) });
+}
+
+export async function getMe(accessToken: string): Promise<MeResponse> {
+  return fetchApi<MeResponse>('/auth/me', { headers: { Authorization: `Bearer ${accessToken}` } });
 }

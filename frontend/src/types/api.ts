@@ -20,3 +20,33 @@ export interface MarketInsightsResponse {
   missingFromRoadmap: MarketSkill[];
   roadmapCoverage: number;
 }
+
+export interface AuthUser {
+ id: string;
+ email: string;
+ name: string | null;
+}
+
+export interface AuthResponse {
+ user: AuthUser;
+ accessToken: string;
+ refreshToken: string;
+}
+
+export interface RefreshResponse {
+ accessToken: string;
+ refreshToken: string;
+}
+
+export interface MeResponse {
+ user: AuthUser;
+ profile: {
+  assessedLevel: string;
+  track: string | null;
+  xp: number;
+  gamifiedLevel: number;
+  streakCount: number;
+  lastActiveDate: string | null;
+  isProfilePublic: boolean;
+ } | null;
+}

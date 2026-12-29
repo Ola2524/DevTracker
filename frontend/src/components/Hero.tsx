@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { getMarketSkills, getMarketInsights } from "@/lib/api";
 import type { MarketInsightsResponse, MarketSkillsResponse } from "@/types/api";
@@ -91,13 +92,13 @@ export default function Hero() {
             — so you reach senior faster.
           </p>
           <div className="mt-10 flex flex-wrap items-center gap-4">
-            <a
+            <Link
               href="/register"
               className="rounded-xl bg-[var(--hero-accent)] px-9 py-4 text-lg font-bold text-white transition-all hover:brightness-110"
               style={{ boxShadow: "0 10px 30px rgba(37, 99, 235, 0.45)" }}
             >
               Start your quest →
-            </a>
+            </Link>
             <a
               href="#how-it-works"
               className="rounded-xl border border-[var(--hero-border)] bg-transparent px-9 py-4 text-lg font-semibold text-[var(--hero-text-primary)] transition-colors hover:bg-[var(--hero-pill-bg)]"

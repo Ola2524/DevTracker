@@ -84,3 +84,5 @@ Frontend runs on `http://localhost:3000`.
 ## API
 
 REST API is versioned under `/api/v1/`. See `docs/prd.md` for the full endpoint list.
+
+Full endpoint reference: [Backend API Documentation](docs/api.md).

@@ -52,6 +52,20 @@
     }
     return element;
   }
+  // Scrolls what the mouse wheel would: the innermost box at the point that can still move that way, else the page.
+  function scrollAt(x, y, dx, dy) {
+    var page = document.scrollingElement || document.documentElement;
+    var body = document.body ? window.getComputedStyle(document.body).overflowY : ""; // hidden while a dialog is open
+    for (var box = document.elementFromPoint(x, y) || page; box; box = box === page ? null : box.parentElement || page) {
+      var style = window.getComputedStyle(box);
+      var allowed = box === page ? !/hidden|clip/.test(style.overflowY + body) : /auto|scroll|overlay/.test(style.overflowY + style.overflowX);
+      if (!allowed) continue;
+      var left = box.scrollLeft, top = box.scrollTop;
+      box.scrollBy({ left: dx, top: dy, behavior: "instant" });
+      if (box.scrollLeft !== left || box.scrollTop !== top) return true;
+    }
+    return false;
+  }
   function textOf(element) {
     var text = element.innerText || element.getAttribute("aria-label") || element.getAttribute("alt") || element.getAttribute("placeholder");
     return String(text || "").trim().slice(0, 200);
@@ -78,7 +92,8 @@
       answer.id = ask.id;
       window.parent.postMessage(answer, TARGET);
     }
-    if (ask.action === "hello") return reply({});
+    if (ask.action === "hello") return reply({ version: 4 });
+    if (ask.action === "scroll") return reply({ moved: scrollAt(ask.x, ask.y, Number(ask.dx) || 0, Number(ask.dy) || 0) });
     if (ask.action === "element-at") {
       var hit = elementAt(ask.x, ask.y);
       return reply({ rect: hit ? rectOf(hit) : null });
@@ -87,7 +102,12 @@
       var element = ask.width ? elementIn(ask) : elementAt(ask.x, ask.y);
       if (!element) return reply({ source: null });
       var describe = function (source) {
-        reply({ source: source || plainSource(element), tag: element.tagName.toLowerCase(), text: textOf(element) });
+        reply({
+          source: source || plainSource(element),
+          tag: element.tagName.toLowerCase(),
+          text: textOf(element),
+          page: String(window.location.pathname || "/")
+        });
       };
       Promise.resolve()
         .then(function () { return reactGrab(ask.script).formatElementInfo(element); })
